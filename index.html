@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Migration Pulse — Paths of Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #000; overflow: hidden; font-family: -apple-system, sans-serif; }
+  body { background: #000; overflow: hidden; font-family: 'Inter', 'Noto Sans JP', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
   canvas { display: block; }
 
   #ui {
@@ -18,42 +21,113 @@
     pointer-events: none;
   }
 
-  #title {
-    font-size: 11px;
-    letter-spacing: 4px;
+  #eyebrow {
+    font-size: 9px;
+    letter-spacing: 3.5px;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.3);
-    margin-bottom: 12px;
+    color: rgba(135, 175, 210, 0.55);
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+
+  #eyebrow .num {
+    color: rgba(135, 175, 210, 0.35);
+    margin-left: 6px;
+  }
+
+  #title {
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.92);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  #title .subtitle {
+    display: block;
+    margin-left: 0;
+    margin-top: 6px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: none;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
   }
 
   #date-display {
-    font-size: 28px;
+    font-size: 13px;
     font-weight: 300;
-    color: rgba(255,255,255,0.7);
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.4);
     font-variant-numeric: tabular-nums;
-    margin-bottom: 16px;
+    margin-top: 18px;
+    margin-bottom: 22px;
   }
 
   #bird-list {
-    font-size: 12px;
-    line-height: 2;
+    font-size: 11.5px;
+    line-height: 1.85;
+    min-width: 240px;
+  }
+
+  #intro-text {
+    font-size: 11.5px;
+    line-height: 1.85;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    max-width: 320px;
+    margin-bottom: 24px;
+  }
+
+  #intro-text p {
+    margin-bottom: 12px;
+  }
+
+  #intro-text p .en {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+    color: rgba(255,255,255,0.32);
+  }
+
+  #intro-text p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  #intro-text .source {
+    font-size: 9px;
+    color: rgba(255,255,255,0.28);
+    letter-spacing: 0.4px;
+    margin-top: 16px;
+    line-height: 1.75;
   }
 
   .bird-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+    padding: 2px 0;
   }
 
   .bird-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     flex-shrink: 0;
+    box-shadow: 0 0 6px currentColor;
+    animation: birdPulse 2.6s ease-in-out infinite;
+  }
+
+  @keyframes birdPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.85); }
+    50%      { opacity: 1;    transform: scale(1.15); }
   }
 
   .bird-name {
-    color: rgba(255,255,255,0.5);
+    color: rgba(255,255,255,0.62);
     font-weight: 500;
   }
 
@@ -64,41 +138,108 @@
   }
 
   .bird-status {
-    color: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.32);
     font-size: 10px;
     margin-left: auto;
+    font-variant-numeric: tabular-nums;
   }
 
-  #timeline-bar {
+  #timeline-wrap {
     position: fixed;
     bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
     width: 60%;
     max-width: 600px;
+    z-index: 10;
+  }
+
+  #timeline-bar {
+    width: 100%;
     height: 2px;
     background: rgba(255,255,255,0.08);
     border-radius: 1px;
-    z-index: 10;
   }
 
   #timeline-progress {
     height: 100%;
-    background: rgba(168, 216, 234, 0.5);
+    background: rgba(96, 152, 195, 0.65);
+    box-shadow: 0 0 8px rgba(96, 152, 195, 0.4);
     border-radius: 1px;
     transition: width 0.3s linear;
   }
 
+  #timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    font-variant-numeric: tabular-nums;
+  }
+
   #bottom-right {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 60px;
+    right: 28px;
     z-index: 10;
-    color: rgba(255,255,255,0.15);
-    font-size: 9px;
     text-align: right;
-    line-height: 1.6;
     pointer-events: none;
+    max-width: 320px;
+  }
+
+  #bottom-right .tier {
+    margin-bottom: 16px;
+  }
+
+  #bottom-right .tier:last-child {
+    margin-bottom: 0;
+  }
+
+  #bottom-right .micro-head {
+    font-size: 8.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(135, 175, 210, 0.45);
+    margin-bottom: 5px;
+    font-weight: 400;
+  }
+
+  #bottom-right .body {
+    color: rgba(255,255,255,0.4);
+    font-size: 10px;
+    line-height: 1.75;
+    letter-spacing: 0.3px;
+    font-weight: 300;
+  }
+
+  #bottom-right .body em {
+    font-style: italic;
+    color: rgba(255,255,255,0.55);
+  }
+
+  #series-footer {
+    position: fixed;
+    bottom: 28px;
+    left: 28px;
+    z-index: 10;
+    pointer-events: none;
+    font-size: 8.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(135, 175, 210, 0.4);
+    font-weight: 400;
+  }
+
+  #series-footer .dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(135, 175, 210, 0.5);
+    margin: 0 8px 1px 0;
+    vertical-align: middle;
   }
 
   #loading {
@@ -107,30 +248,76 @@
     left: 50%;
     transform: translate(-50%, -50%);
     color: rgba(255,255,255,0.3);
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
     z-index: 20;
-    transition: opacity 1s;
+    transition: opacity 1s, visibility 0s linear 1s;
+  }
+
+  #loading.hidden {
+    opacity: 0;
+    visibility: hidden;
   }
 </style>
 </head>
 <body>
 
-<div id="loading">Tracing the paths of life...</div>
+<div id="loading">Tracing the paths of life</div>
 
 <div id="ui">
-  <div id="title">Migration Pulse</div>
+  <div id="eyebrow">Paths of Life<span class="num">/ 03</span></div>
+  <div id="title">Migration Pulse<span class="subtitle">渡り鳥の旅路</span></div>
   <div id="date-display">—</div>
+  <div id="intro-text">
+    <p>渡り鳥は、地球を大きく飛び回るといいます。
+      <span class="en">Migratory birds are said to circle the Earth.</span>
+    </p>
+    <p>でも本当にどのくらいの距離を、どのくらいの速度で飛んでいるんだろう。<br>
+    そうしたときに、7羽のコウノトリの、数ヶ月分の渡りを記憶したデータと出会いました。
+      <span class="en">How far, how fast — we wondered. Then we met the recorded journeys of 7 white storks, spanning several months.</span>
+    </p>
+    <p>一つ一つの白い点が、コウノトリの一羽一羽に対応しています。<br>
+    渡り鳥の生命を、この光から感じられたらと思います。
+      <span class="en">Each light is one stork. May you feel their lives through these pulses.</span>
+    </p>
+    <div class="source">
+      Data: Movebank.org — LifeTrack White Stork SW Germany<br>
+      CASCB / University of Konstanz · 2020–2024
+    </div>
+  </div>
   <div id="bird-list"></div>
 </div>
 
-<div id="timeline-bar"><div id="timeline-progress"></div></div>
+<div id="timeline-wrap">
+  <div id="timeline-bar"><div id="timeline-progress"></div></div>
+  <div id="timeline-labels">
+    <span>JUN 2020</span>
+    <span id="timeline-current">—</span>
+    <span>OCT 2024</span>
+  </div>
+</div>
 
 <div id="bottom-right">
-  Real GPS tracking data — Movebank.org<br>
-  Ciconia ciconia — White Stork<br>
-  7 individuals · Real GPS · Movebank.org
+  <div class="tier">
+    <div class="micro-head">Work</div>
+    <div class="body">7 storks · Germany → W. Africa · ~10,000 km</div>
+  </div>
+  <div class="tier">
+    <div class="micro-head">Data</div>
+    <div class="body">
+      LifeTrack White Stork SW Germany (CASCB)<br>
+      Study 1176017658 · University of Konstanz<br>
+      Species: <em>Ciconia ciconia</em>
+    </div>
+  </div>
+  <div class="tier">
+    <div class="micro-head">Tempo</div>
+    <div class="body">4 years of GPS, replayed in 60 sec</div>
+  </div>
 </div>
+
+<div id="series-footer"><span class="dot"></span>Earth Sensing Technologies · Paths of Life</div>
 
 <script type="importmap">
 {
@@ -148,7 +335,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // ─── Load Data ───
 const response = await fetch('/storks-timeline.json');
 const birdsData = await response.json();
-document.getElementById('loading').style.opacity = '0';
+document.getElementById('loading').classList.add('hidden');
 
 // ─── Scene ───
 const scene = new THREE.Scene();
@@ -196,7 +383,7 @@ scene.add(new THREE.Mesh(earthGeo, earthMat));
 // Atmosphere
 const atmosGeo = new THREE.SphereGeometry(1.012, 64, 64);
 const atmosMat = new THREE.ShaderMaterial({
-  uniforms: { uColor: { value: new THREE.Color(0x468cdc) }, uOpacity: { value: 0.1 } },
+  uniforms: { uColor: { value: new THREE.Color(0x1e6a95) }, uOpacity: { value: 0.1 } },
   vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec3 vNormal; void main() { float rim = 1.0 - abs(dot(vNormal, vec3(0,0,1))); gl_FragColor = vec4(uColor, pow(rim, 2.0) * uOpacity); }`,
   transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -206,7 +393,7 @@ scene.add(new THREE.Mesh(atmosGeo, atmosMat));
 // Glow
 const glowGeo = new THREE.SphereGeometry(1.1, 48, 48);
 const glowMat = new THREE.ShaderMaterial({
-  uniforms: { uColor: { value: new THREE.Color(0x3070cc) } },
+  uniforms: { uColor: { value: new THREE.Color(0x143d5c) } },
   vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `uniform vec3 uColor; varying vec3 vNormal; void main() { float rim = pow(0.6 - dot(vNormal, vec3(0,0,1)), 4.0); gl_FragColor = vec4(uColor, rim * 0.4); }`,
   transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -285,13 +472,27 @@ const birds = birdsData.map((bd, bi) => {
 const dateEl = document.getElementById('date-display');
 const birdListEl = document.getElementById('bird-list');
 const progressEl = document.getElementById('timeline-progress');
+const timelineCurrentEl = document.getElementById('timeline-current');
 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const NAME_KATAKANA = {
+  'Abeba': 'アベバ',
+  'Eliza': 'エリザ',
+  'Luca Grimmelshausen-': 'ルカ・グリンメルスハウゼン',
+  'Artemis': 'アルテミス',
+  'Britta': 'ブリッタ',
+  'Lily': 'リリー',
+  'Annette': 'アネット',
+};
 
 birdListEl.innerHTML = birds.map((b, i) => {
   const c = `rgb(${Math.round(b.col[0]*255)},${Math.round(b.col[1]*255)},${Math.round(b.col[2]*255)})`;
+  const displayName = NAME_KATAKANA[b.name] || b.name;
+  // Stagger pulse so each dot breathes like its point on the globe
+  const delay = (-i * 0.37).toFixed(2);
   return `<div class="bird-item">
-    <div class="bird-dot" style="background:${c}"></div>
-    <span class="bird-name">${b.name}</span>
+    <div class="bird-dot" style="background:${c};color:${c};animation-delay:${delay}s"></div>
+    <span class="bird-name">${displayName}</span>
     <span class="bird-status" id="status-${i}"></span>
   </div>`;
 }).join('');
@@ -390,6 +591,9 @@ function animate() {
     if (bi === 0) {
       const d = new Date(point.t);
       dateEl.textContent = `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+      if (timelineCurrentEl) {
+        timelineCurrentEl.textContent = `${months[d.getUTCMonth()].toUpperCase()} ${d.getUTCFullYear()}`;
+      }
       const totalMs = bird.points[bird.points.length - 1].t - bird.points[0].t;
       const prog = (point.t - bird.points[0].t) / totalMs * 100;
       progressEl.style.width = `${Math.min(prog, 100)}%`;
