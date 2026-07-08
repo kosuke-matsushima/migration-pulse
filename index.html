@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Migration Pulse — Paths of Life</title>
+<meta name="description" content="7羽のコウノトリの実GPS移動記録を夜の地球儀上で辿る、Earth Sensing Technologiesのデータ・アート作品。Real GPS migration tracks of 7 white storks, traced on a night globe by Earth Sensing Technologies.">
+<meta property="og:title" content="Migration Pulse — Paths of Life">
+<meta property="og:description" content="7羽のコウノトリの実GPS移動記録を夜の地球儀上で辿る作品。Real GPS migration tracks of 7 white storks, traced on a night globe.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Earth Sensing Technologies">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Migration Pulse — Paths of Life">
+<meta name="twitter:description" content="7羽のコウノトリの実GPS移動記録を夜の地球儀上で辿る作品。Real GPS migration tracks of 7 white storks, traced on a night globe.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050b14'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23143d5c' stroke-width='2'/%3E%3Ccircle cx='16' cy='8' r='1.6' fill='%23e8eef4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
@@ -242,6 +251,17 @@
     vertical-align: middle;
   }
 
+  #series-footer a {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: auto;
+    border-bottom: 1px solid rgba(135, 175, 210, 0.25);
+  }
+
+  #series-footer a:hover {
+    color: rgba(255,255,255,0.7);
+  }
+
   #loading {
     position: fixed;
     top: 50%;
@@ -259,11 +279,91 @@
     opacity: 0;
     visibility: hidden;
   }
+
+  #fatal-error {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 30;
+    padding: 24px;
+  }
+
+  #fatal-error.visible {
+    display: flex;
+  }
+
+  #fatal-error p {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    line-height: 1.9;
+    max-width: 360px;
+  }
+
+  #fatal-error .en {
+    display: block;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.32);
+  }
+
+  #texture-warning {
+    position: fixed;
+    top: 20px;
+    right: 28px;
+    z-index: 10;
+    color: rgba(255,255,255,0.28);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    line-height: 1.7;
+    text-align: right;
+    max-width: 220px;
+    display: none;
+    pointer-events: none;
+  }
+
+  #texture-warning.visible {
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    #ui {
+      width: calc(100vw - 40px);
+      max-width: calc(100vw - 40px);
+      /* Capped well under full height so most of the screen stays free
+         for OrbitControls drag-to-rotate; this panel scrolls on its own. */
+      max-height: 46vh;
+      overflow-y: auto;
+      pointer-events: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #intro-text { max-width: 100%; }
+    #bird-list { min-width: 0; }
+    /* Redundant with intro-text source line + bird-list; drop to avoid overlap on short viewports. */
+    #bottom-right { display: none; }
+    #timeline-wrap { width: 82%; bottom: 44px; }
+    #timeline-labels { font-size: 8px; letter-spacing: 1px; }
+    #series-footer { bottom: 16px; font-size: 7.5px; letter-spacing: 1.5px; }
+  }
 </style>
 </head>
 <body>
 
 <div id="loading">Tracing the paths of life</div>
+
+<div id="fatal-error">
+  <p>読み込みに失敗しました。回線をご確認のうえ、再読み込みしてください。
+    <span class="en">Something failed to load. Please check your connection and reload.</span>
+  </p>
+</div>
+
+<div id="texture-warning">
+  地表テクスチャを読み込めませんでした<br>
+  <span class="en">Earth texture unavailable — showing fallback color</span>
+</div>
 
 <div id="ui">
   <div id="eyebrow">Paths of Life<span class="num">/ 03</span></div>
@@ -317,7 +417,7 @@
   </div>
 </div>
 
-<div id="series-footer"><span class="dot"></span>Earth Sensing Technologies · Paths of Life</div>
+<div id="series-footer"><span class="dot"></span><a href="https://earthsensing.co.jp/" target="_blank" rel="noopener">Earth Sensing Technologies</a> · Paths of Life</div>
 
 <script type="importmap">
 {
@@ -329,12 +429,39 @@
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+function showFatalError() {
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('fatal-error').classList.add('visible');
+}
+
+async function boot() {
+
+// ─── Load three.js (CDN) ───
+let THREE, OrbitControls;
+try {
+  const [threeMod, controlsMod] = await Promise.all([
+    import('three'),
+    import('three/addons/controls/OrbitControls.js'),
+  ]);
+  THREE = threeMod;
+  OrbitControls = controlsMod.OrbitControls;
+} catch (err) {
+  console.error('Failed to load three.js from CDN:', err);
+  showFatalError();
+  return;
+}
 
 // ─── Load Data ───
-const response = await fetch('/storks-timeline.json');
-const birdsData = await response.json();
+let birdsData;
+try {
+  const response = await fetch('/storks-timeline.json');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  birdsData = await response.json();
+} catch (err) {
+  console.error('Failed to load storks-timeline.json:', err);
+  showFatalError();
+  return;
+}
 document.getElementById('loading').classList.add('hidden');
 
 // ─── Scene ───
@@ -375,9 +502,18 @@ const earthMat = new THREE.MeshPhongMaterial({
   color: 0x4488cc, emissive: 0x0a1628, emissiveIntensity: 0.5,
   shininess: 15, transparent: true, opacity: 0.95,
 });
-textureLoader.load('https://unpkg.com/three-globe/example/img/earth-night.jpg', (tex) => {
-  earthMat.map = tex; earthMat.color.set(0xffffff); earthMat.emissive.set(0x0a1628); earthMat.needsUpdate = true;
-});
+textureLoader.load(
+  'https://unpkg.com/three-globe/example/img/earth-night.jpg',
+  (tex) => {
+    earthMat.map = tex; earthMat.color.set(0xffffff); earthMat.emissive.set(0x0a1628); earthMat.needsUpdate = true;
+  },
+  undefined,
+  (err) => {
+    // Non-fatal: sphere still renders with its base color. Just let the viewer know.
+    console.warn('Earth texture failed to load, using fallback color:', err);
+    document.getElementById('texture-warning').classList.add('visible');
+  }
+);
 scene.add(new THREE.Mesh(earthGeo, earthMat));
 
 // Atmosphere
@@ -475,10 +611,17 @@ const progressEl = document.getElementById('timeline-progress');
 const timelineCurrentEl = document.getElementById('timeline-current');
 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+// Movebank individual names occasionally carry stray trailing punctuation
+// from source export (e.g. "Luca Grimmelshausen-"). Normalize for display
+// rather than editing the source JSON.
+function normalizeName(raw) {
+  return raw.replace(/[\s\-]+$/u, '').trim();
+}
+
 const NAME_KATAKANA = {
   'Abeba': 'アベバ',
   'Eliza': 'エリザ',
-  'Luca Grimmelshausen-': 'ルカ・グリンメルスハウゼン',
+  'Luca Grimmelshausen': 'ルカ・グリンメルスハウゼン',
   'Artemis': 'アルテミス',
   'Britta': 'ブリッタ',
   'Lily': 'リリー',
@@ -487,7 +630,8 @@ const NAME_KATAKANA = {
 
 birdListEl.innerHTML = birds.map((b, i) => {
   const c = `rgb(${Math.round(b.col[0]*255)},${Math.round(b.col[1]*255)},${Math.round(b.col[2]*255)})`;
-  const displayName = NAME_KATAKANA[b.name] || b.name;
+  const cleanName = normalizeName(b.name);
+  const displayName = NAME_KATAKANA[cleanName] || cleanName;
   // Stagger pulse so each dot breathes like its point on the globe
   const delay = (-i * 0.37).toFixed(2);
   return `<div class="bird-item">
@@ -610,6 +754,10 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+} // end boot()
+
+boot();
 </script>
 </body>
 </html>
