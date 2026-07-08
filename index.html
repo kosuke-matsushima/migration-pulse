@@ -234,32 +234,40 @@
     left: 28px;
     z-index: 10;
     pointer-events: none;
-    font-size: 8.5px;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
+    display: flex;
+    align-items: center;
     color: rgba(135, 175, 210, 0.4);
     font-weight: 400;
   }
 
-  #series-footer .dot {
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: rgba(135, 175, 210, 0.5);
-    margin: 0 8px 1px 0;
-    vertical-align: middle;
-  }
-
-  #series-footer a {
+  #series-footer .est-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: inherit;
     text-decoration: none;
     pointer-events: auto;
-    border-bottom: 1px solid rgba(135, 175, 210, 0.25);
   }
 
-  #series-footer a:hover {
+  #series-footer .est-credit:hover {
     color: rgba(255,255,255,0.7);
+  }
+
+  #series-footer .est-mark {
+    flex-shrink: 0;
+  }
+
+  #series-footer .est-credit-text {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+  }
+
+  #series-footer .series-suffix {
+    margin-left: 8px;
+    font-size: 8.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
   }
 
   #loading {
@@ -346,7 +354,10 @@
     #bottom-right { display: none; }
     #timeline-wrap { width: 82%; bottom: 44px; }
     #timeline-labels { font-size: 8px; letter-spacing: 1px; }
-    #series-footer { bottom: 16px; font-size: 7.5px; letter-spacing: 1.5px; }
+    #series-footer { bottom: 16px; }
+    #series-footer .est-mark { width: 12px; height: 12px; }
+    #series-footer .est-credit-text { font-size: 8px; letter-spacing: 0.3em; }
+    #series-footer .series-suffix { font-size: 7.5px; letter-spacing: 1.5px; }
   }
 </style>
 </head>
@@ -417,7 +428,20 @@
   </div>
 </div>
 
-<div id="series-footer"><span class="dot"></span><a href="https://earthsensing.co.jp/" target="_blank" rel="noopener">Earth Sensing Technologies</a> · Paths of Life</div>
+<div id="series-footer">
+  <a class="est-credit" href="https://earthsensing.co.jp/" target="_blank" rel="noopener" aria-label="Earth Sensing Technologies">
+    <svg class="est-mark" width="14" height="14" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+      <g transform="translate(256,256)" fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle r="26" fill="currentColor" stroke="none"/>
+        <circle r="56" stroke-width="7.5" stroke-dasharray="310 42" transform="rotate(-30)"/>
+        <circle r="90" stroke-width="6.5" opacity=".65" stroke-dasharray="498 67" transform="rotate(150)"/>
+        <circle r="124" stroke-width="5.5" opacity=".35" stroke-dasharray="686 93" transform="rotate(-30)"/>
+      </g>
+    </svg>
+    <span class="est-credit-text">Earth Sensing Technologies</span>
+  </a>
+  <span class="series-suffix">· Paths of Life</span>
+</div>
 
 <script type="importmap">
 {
